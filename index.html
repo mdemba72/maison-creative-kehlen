@@ -530,8 +530,8 @@ f.addEventListener('submit',async e=>{e.preventDefault();
   let j={};try{j=await r.json()}catch(_){}
   if(!r.ok||!j.success)throw new Error(j.message||('HTTP '+r.status));
   ok.className='ok show good';
-  ok.innerHTML='<h3>Demande envoyée</h3><p>Référence <span class="ref"></span></p><p class="d"></p><p>Un e-mail récapitulatif vient d’être envoyé à <b class="m"></b>. Pensez à regarder dans les courriers indésirables.</p><p><a href="#paiement">Voir les moyens de paiement</a></p>';
-  ok.querySelector('.ref').textContent=j.reference||'';ok.querySelector('.m').textContent=em;
+  ok.innerHTML='<h3>Demande envoyée</h3><p>Référence <span class="ref"></span></p><p class="d"></p><p>Un e-mail récapitulatif vient d’être envoyé à <b class="m"></b>. Pensez à regarder dans les courriers indésirables.</p><a class="btn" href="#paiement" id="toPay" style="margin-top:10px">Passer au paiement</a>';
+  window.__bk={ref:j.reference||'',total:238*n};ok.querySelector('.ref').textContent=j.reference||'';ok.querySelector('.m').textContent=em;
   ok.querySelector('.d').textContent=`Du ${fmt(d1.value)} au ${fmt(d2.value)}, ${n} nuit${n>1?'s':''}, ${$('g').value} voyageur${$('g').value>1?'s':''}.`;
   sb.textContent='Demande envoyée';ok.scrollIntoView({behavior:'smooth',block:'nearest'});
  }catch(err){
@@ -546,8 +546,15 @@ const pinfo=$('pinfo');
 document.querySelectorAll('.pm button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.pm button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  const [t,d]=PI[b.dataset.p];pinfo.hidden=false;
- pinfo.innerHTML='<p><b></b></p><p></p><p class="mute">Paiement en ligne en cours d’activation : aucun montant n’est prélevé sur ce site pour le moment.</p><a class="btn" href="#reserver">Faire ma demande de réservation</a>';
- pinfo.querySelector('b').textContent=t;pinfo.querySelectorAll('p')[1].textContent=d}));
+ const bk=window.__bk,n=nights(),tot=bk?bk.total:(n>0?238*n:0);
+ pinfo.innerHTML='<p><b class="t"></b></p><p class="d"></p><p class="a"></p><button type="button" class="btn" id="payGo"></button><p class="mute r" style="margin-top:10px">Démonstration : le paiement en ligne n’est pas encore activé, aucun montant n’est prélevé.</p>';
+ pinfo.querySelector('.t').textContent=t;pinfo.querySelector('.d').textContent=d;
+ pinfo.querySelector('.a').textContent=(bk?'Réservation '+bk.ref+' · ':'')+'Montant du séjour : '+eur(tot);
+ const pg=pinfo.querySelector('#payGo');pg.textContent=b.dataset.p==='virement'?'Recevoir les coordonnées bancaires':'Payer '+eur(tot);
+ pg.addEventListener('click',()=>{pg.disabled=true;pg.innerHTML='<span class="spin"></span>Traitement…';
+  setTimeout(()=>{pg.disabled=false;pg.textContent='Paiement de démonstration terminé';
+   const r=pinfo.querySelector('.r');r.textContent='Étape de démonstration atteinte : en production, vous seriez redirigé vers '+(b.dataset.p==='paypal'?'PayPal':b.dataset.p==='carte'?'la page de paiement sécurisée Stripe':'la confirmation de virement')+'. Aucun montant n’a été prélevé.';r.classList.remove('mute');r.style.fontWeight='600'},1200)});
+ pinfo.scrollIntoView({behavior:'smooth',block:'nearest'})}));
 $('burger').addEventListener('click',()=>{const o=!nav.classList.contains('open');nav.classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o)});
 $('links').addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');$('burger').setAttribute('aria-expanded','false')}});
 const onS=()=>nav.classList.toggle('on',scrollY>60);addEventListener('scroll',onS,{passive:true});onS();
